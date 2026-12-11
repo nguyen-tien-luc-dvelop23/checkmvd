@@ -15,7 +15,7 @@
 <section class="card">
 <div class="toolbar"><span class="count" id="count"></span><input id="search" type="search" placeholder="Tìm mã đơn hàng..." aria-label="Tìm mã đơn hàng"></div>
 <table><thead><tr><th>Mã đơn</th><th>Số tiền</th><th>Trạng thái</th></tr></thead><tbody id="rows"></tbody></table>
-<footer>Tổng tiền (không tính đơn hủy): <strong id="total">0 ₫</strong></footer>
+<footer>Tổng tiền (chờ xử lý + đang xử lý): <strong id="total">0 ₫</strong></footer>
 </section>
 </main>
 <script src="data.js"></script>
@@ -32,7 +32,7 @@ function render(){
   const query=search.value.trim().toLowerCase();
   const list=orders.filter(o=>String(o.id).toLowerCase().includes(query));
   document.getElementById('count').textContent=list.length+' đơn hàng';
-  document.getElementById('total').textContent=money.format(list.reduce((sum,o)=>sum+(o.status==='Đã hủy'?0:Number(o.amount)||0),0));
+  document.getElementById('total').textContent=money.format(list.filter(o => ['Chờ xử lý', 'Đang xử lý'].includes(o.status)).reduce((sum,o) => sum + (Number(o.amount) || 0), 0));
   for(const order of list){
     const row=rows.insertRow();
     row.insertCell().textContent=order.id;
