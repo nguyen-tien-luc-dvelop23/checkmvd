@@ -3,7 +3,7 @@
 // status: "Chờ xử lý", "Đang xử lý", "Hoàn thành", "Đã hủy".
 const orders = [
   { id: "1", amount: 150000, status: "Hoàn thành" },
-  { id: "261211K21050FG", amount: 33000, status: "Chờ xử lý" },
+  { id: "261211K21050FG", amount: 33000, status: "Chờ xử lý" " Chưa thanh toán  },
   { id: "261211K20B75CA", amount: 33000, status: "Đang xử lý" },
   { id: "261211KUB20GEC", amount: 33000, status: "Đang xử lý" },
   { id: "261210HRJXDVCR", amount: 33000, status: "Chờ xử lý" },
@@ -12,8 +12,8 @@ const orders = [
   { id: "261211MD9RKSFE", amount: 39000, status: "Chờ xử lý" },
   { id: "261211MDF0GJ9W", amount: 62525, status: "Chờ xử lý" },
   { id: "261211MDHS4UKP", amount: 38340, status: "Chờ xử lý" },
-  { id: "", amount: 0, status: "Chờ xử lý" },
-  { id: "", amount: 0, status: "Chờ xử lý" },
+  { id: "261210HTUR77QY", amount: 39000, status: "Chờ xử lý" },
+  { id: "261211MDUYB5VX", amount: 72500, status: "Chờ xử lý" },
   { id: "", amount: 0, status: "Chờ xử lý" },
   { id: "", amount: 0, status: "Chờ xử lý" },
   { id: "", amount: 0, status: "Chờ xử lý" },
