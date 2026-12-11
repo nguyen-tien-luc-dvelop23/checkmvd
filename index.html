@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý đơn hàng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#17243a;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:850px;margin:48px auto;padding:0 18px}h1{font-size:26px;margin:0 0 5px;letter-spacing:-.5px}p{color:#53647b;margin:0 0 24px}.card{background:#fff;border:1px solid #dce4ef;border-radius:14px;overflow:hidden;box-shadow:0 4px 20px #17243a08}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px;flex-wrap:wrap}.count{font-weight:650}input{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;max-width:100%;width:230px;outline-color:#2563eb}table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left}th,td{padding:14px 18px;overflow-wrap:anywhere}th{background:#edf3fc;color:#405675;font-size:13px}td{border-top:1px solid #e8edf4}td:first-child{font-weight:650}th:nth-child(2),td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}th:last-child,td:last-child{text-align:center}.status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:650;background:#edf0f4;color:#475569}.done{background:#dcfce7;color:#166534}.pending{background:#fef3c7;color:#92400e}.processing{background:#dbeafe;color:#1d4ed8}.cancelled{background:#fee2e2;color:#991b1b}.empty{text-align:center!important;color:#64748b;padding:28px}footer{padding:14px 18px;border-top:1px solid #e8edf4;text-align:right;color:#405675}footer strong{color:#17243a} @media(max-width:520px){main{margin:24px auto;padding:0 10px}th,td{padding:12px 8px;font-size:13px}.status{padding:4px 6px;font-size:11px}.toolbar{padding:12px}h1{font-size:23px}input{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Quản lý đơn hàng</h1>
+<p>Danh sách và trạng thái đơn hàng</p>
+<section class="card">
+<div class="toolbar"><span class="count" id="count"></span><input id="search" type="search" placeholder="Tìm mã đơn hàng..." aria-label="Tìm mã đơn hàng"></div>
+<table><thead><tr><th>Mã đơn</th><th>Số tiền</th><th>Trạng thái</th></tr></thead><tbody id="rows"></tbody></table>
+<footer>Tổng tiền (không tính đơn hủy): <strong id="total">0 ₫</strong></footer>
+</section>
+</main>
+<script src="data.js"></script>
+<script>
+const money = new Intl.NumberFormat('vi-VN', {style:'currency',currency:'VND'});
+const colors = new Map([['Hoàn thành','done'],['Chờ xử lý','pending'],['Đang xử lý','processing'],['Đã hủy','cancelled']]);
+const rows = document.getElementById('rows');
+const search = document.getElementById('search');
+function render(){
+  rows.replaceChildren();
+  if(typeof orders === 'undefined' || !Array.isArray(orders)){
+    const cell = rows.insertRow().insertCell(); cell.colSpan=3; cell.className='empty'; cell.textContent='Không đọc được dữ liệu. Hãy kiểm tra file data.js.'; return;
+  }
+  const query=search.value.trim().toLowerCase();
+  const list=orders.filter(o=>String(o.id).toLowerCase().includes(query));
+  document.getElementById('count').textContent=list.length+' đơn hàng';
+  document.getElementById('total').textContent=money.format(list.reduce((sum,o)=>sum+(o.status==='Đã hủy'?0:Number(o.amount)||0),0));
+  for(const order of list){
+    const row=rows.insertRow();
+    row.insertCell().textContent=order.id;
+    row.insertCell().textContent=money.format(order.amount);
+    const badge=document.createElement('span'); badge.className='status '+(colors.get(order.status)||''); badge.textContent=order.status; row.insertCell().append(badge);
+  }
+  if(!list.length){const cell=rows.insertRow().insertCell(); cell.colSpan=3; cell.className='empty'; cell.textContent='Không có đơn hàng.';}
+}
+search.addEventListener('input',render); render();
+</script>
+</body>
+</html>
