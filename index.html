@@ -49,7 +49,7 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(42
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Mã đơn hàng</th><th>Tổng tiền</th><th>Đã chuyển khoản</th><th>Phí đơn hàng</th><th>Còn lại sau phí</th><th>Trạng thái đơn</th><th>Thanh toán</th><th>Thao tác</th></tr></thead>
-    <tbody id="orderList"></tbody>
+    <tbody id="orderList"><tr><td colspan="8" class="empty">Đang tải dữ liệu đơn hàng… Nếu không hiển thị, hãy kiểm tra JavaScript và tải lại trang.</td></tr></tbody>
   </table></div>
   <div class="finance-note">Còn lại sau phí = Đã chuyển khoản − Phí đơn hàng. Số âm nghĩa là tiền chuyển khoản chưa đủ bù phí. Dấu — là chưa có dữ liệu. Chỉnh sửa trực tiếp trong data.js hoặc dùng nút Cập nhật; thay đổi trên trình duyệt không ghi ngược vào file JS.</div>
   <div class="footer"><span id="resultCount" aria-live="polite"></span><div class="page"><button id="prev" aria-label="Trang trước">‹</button><span id="pageNumber"></span><button id="next" aria-label="Trang sau">›</button></div></div>
@@ -67,8 +67,11 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(42
     <div class="dialog-actions"><button type="button" id="cancelFinance" class="btn">Hủy</button><button type="submit" class="btn primary" value="save">Lưu</button></div>
   </form>
 </dialog>
-<script src="data.js"></script>
+<script src="./data.js?v=2"></script>
 <script>
+(function () {
+try {
+const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const $ = id => document.getElementById(id);
 const storageKey = 'realOrdersFinanceOverridesV1';
 const paymentLabels = {paid:'Đã thanh toán', unpaid:'Chưa thanh toán', unknown:'Chưa xác định'};
@@ -83,15 +86,15 @@ let overrides = {};
 try { const saved = JSON.parse(localStorage.getItem(storageKey)); if(saved && typeof saved === 'object' && !Array.isArray(saved)) overrides=saved; } catch(e) { console.warn(e); }
 // Nếu chỉnh một đơn trong data.js, dữ liệu mới của đơn đó được ưu tiên.
 const signatures = new Map();
-let orders = source.filter(o=>String(o.id??'').trim()!=='').map(o=>{
- const base = {...o,id:String(o.id).trim(),paymentStatus:Object.hasOwn(paymentLabels,o.paymentStatus)?o.paymentStatus:'unknown',transferred:isMoney(o.transferred)?o.transferred:null,fee:isMoney(o.fee)?o.fee:null};
+let orders = source.filter(o=>String(o.id == null ? '' : o.id).trim()!=='').map(o=>{
+ const base = {...o,id:String(o.id).trim(),paymentStatus:hasOwn(paymentLabels,o.paymentStatus)?o.paymentStatus:'unknown',transferred:isMoney(o.transferred)?o.transferred:null,fee:isMoney(o.fee)?o.fee:null};
  const signature=JSON.stringify(base); signatures.set(base.id,signature);
- const saved=Object.hasOwn(overrides,base.id)?overrides[base.id]:null;
- if(saved?.signature===signature){return {...base,transferred:isMoney(saved.transferred)?saved.transferred:null,fee:isMoney(saved.fee)?saved.fee:null,paymentStatus:Object.hasOwn(paymentLabels,saved.paymentStatus)?saved.paymentStatus:base.paymentStatus};}
+ const saved=hasOwn(overrides,base.id)?overrides[base.id]:null;
+ if(saved && saved.signature===signature){return {...base,transferred:isMoney(saved.transferred)?saved.transferred:null,fee:isMoney(saved.fee)?saved.fee:null,paymentStatus:hasOwn(paymentLabels,saved.paymentStatus)?saved.paymentStatus:base.paymentStatus};}
  return base;
 });
 let filter='all',page=1,financeId=null;
-const pageSize=10;
+const pageSize=50;
 function saveOrder(o){
  Object.defineProperty(overrides,o.id,{value:{signature:signatures.get(o.id),transferred:o.transferred,fee:o.fee,paymentStatus:o.paymentStatus},enumerable:true,configurable:true,writable:true});
  try{localStorage.setItem(storageKey,JSON.stringify(overrides));}catch(e){alert('Không thể lưu trên trình duyệt. Thay đổi chỉ tồn tại trong phiên này.');}
@@ -102,7 +105,7 @@ function render(){
  const q=norm($('search').value);
  const list=orders.filter(o=>(filter==='all'||o.paymentStatus===filter)&&norm(o.id+' '+o.status).includes(q));
  const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.max(1,Math.min(page,pages));
- const start=(page-1)*pageSize, visible=list.slice(start,start+pageSize), tbody=$('orderList');tbody.replaceChildren();
+ const start=(page-1)*pageSize, visible=list.slice(start,start+pageSize), tbody=$('orderList');tbody.innerHTML='';
  if(!visible.length){const td=tbody.insertRow().insertCell();td.colSpan=8;td.className='empty';td.textContent=typeof ORDER_DATA==='undefined'?'Không tìm thấy data.js. Hãy đặt file JS cùng thư mục với HTML.':'Không tìm thấy đơn hàng phù hợp.';}
  visible.forEach(o=>{
   const tr=tbody.insertRow();
@@ -120,18 +123,27 @@ function render(){
 }
 function readMoney(id){const input=$(id);return input.value===''?null:input.valueAsNumber;}
 function updateNetPreview(){const t=readMoney('transferInput'),f=readMoney('feeInput');const n=isMoney(t)&&isMoney(f)?t-f:null;$('netPreview').className=netClass(n);$('netPreview').textContent=money(n);}
-function openFinance(o){financeId=o.id;$('financeOrder').textContent='Mã đơn: '+o.id;$('transferInput').value=o.transferred??'';$('feeInput').value=o.fee??'';$('paymentInput').value=o.paymentStatus;updateNetPreview();$('financeDialog').showModal();}
+function openFinance(o){financeId=o.id;$('financeOrder').textContent='Mã đơn: '+o.id;$('transferInput').value=o.transferred == null ? '' : o.transferred;$('feeInput').value=o.fee == null ? '' : o.fee;$('paymentInput').value=o.paymentStatus;updateNetPreview();$('financeDialog').showModal();}
 $('transferInput').addEventListener('input',updateNetPreview);$('feeInput').addEventListener('input',updateNetPreview);
 $('cancelFinance').onclick=()=>$('financeDialog').close();
 $('financeForm').addEventListener('submit',e=>{
  e.preventDefault();const transferred=readMoney('transferInput'),fee=readMoney('feeInput'),paymentStatus=$('paymentInput').value;
- if((transferred!==null&&!isMoney(transferred))||(fee!==null&&!isMoney(fee))||!Object.hasOwn(paymentLabels,paymentStatus))return;
+ if((transferred!==null&&!isMoney(transferred))||(fee!==null&&!isMoney(fee))||!hasOwn(paymentLabels,paymentStatus))return;
  const order=orders.find(o=>o.id===financeId);if(!order)return;
  Object.assign(order,{transferred,fee,paymentStatus});saveOrder(order);$('financeDialog').close();render();
 });
 $('financeDialog').addEventListener('close',()=>{financeId=null;});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;page=1;document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t===b);t.setAttribute('aria-pressed',String(t===b));});render();});
 $('search').addEventListener('input',()=>{page=1;render();});$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};render();
+} catch (error) {
+ console.error('Lỗi hiển thị đơn hàng:', error);
+ const tbody = document.getElementById('orderList');
+ tbody.innerHTML = '';
+ const td = tbody.insertRow().insertCell();
+ td.colSpan = 8; td.className = 'empty';
+ td.textContent = 'Lỗi JavaScript: ' + error.message;
+}
+})();
 </script>
 </body>
 </html>
