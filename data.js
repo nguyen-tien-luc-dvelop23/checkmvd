@@ -11,7 +11,7 @@ const ORDER_DATA = [
   { id: "261211K21050FG", amount: 33000, status: "Chờ xử lý", paymentStatus: "unpaid", transferred: null, fee: null },
   { id: "261211K20B75CA", amount: 33000, status: "Đang xử lý", paymentStatus: "unpaid", transferred: null, fee: null },
   { id: "261211KUB20GEC", amount: 33000, status: "Đang xử lý", paymentStatus: "unpaid", transferred: null, fee: null },
-  { id: "261210HRJXDVCR", amount: 33000, status: "Chờ xử lý", paymentStatus: "unpaid", transferred: null, fee: null },
+  { id: "261210HRJXDVCR", amount: 33000, status: "Hoàn thành", paymentStatus: "paid", transferred: null, fee: null },
   { id: "261211K2FAVA3M", amount: 33000, status: "Đang xử lý", paymentStatus: "unpaid", transferred: null, fee: null },
   { id: "261211K2H7WUHD", amount: 67180, status: "Đang xử lý", paymentStatus: "unpaid", transferred: null, fee: null },
   { id: "261211MD9RKSFE", amount: 39000, status: "Hoàn thành", paymentStatus: "paid", transferred: null, fee: null },
