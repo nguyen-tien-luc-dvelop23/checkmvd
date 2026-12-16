@@ -6,12 +6,20 @@
 <title>Quản lý đơn hàng</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#19332b;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1450px;margin:auto;padding:32px 24px}h1{font-size:30px;margin:0 0 4px}p{margin:0;color:#66776f}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}.card{background:white;border:1px solid #e1eae5;border-radius:16px;padding:20px;box-shadow:0 4px 18px #19332b08;transition:transform .2s}.card:hover{transform:translateY(-3px)}.card span{color:#60736a}.card strong{display:block;font-size:26px;margin:8px 0 2px;font-variant-numeric:tabular-nums}.accent{background:#12684e;color:white;border-color:#12684e}.accent span,.accent small{color:#d5f5e5}.card small{color:#73837b}.panel{background:white;border-radius:18px;border:1px solid #e1eae5;overflow:hidden;box-shadow:0 5px 24px #19332b08}.toolbar{display:flex;gap:10px;flex-wrap:wrap;padding:18px;align-items:center}.toolbar input{flex:1;min-width:180px}input,select,button{font:inherit;border:1px solid #d9e4de;border-radius:9px;padding:11px 13px;background:white;color:#19332b}button{cursor:pointer;background:#12684e;color:white;border-color:#12684e;font-weight:600}button:hover{background:#0c503c}input:focus,select:focus,button:focus-visible{outline:2px solid #28a87e;outline-offset:2px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #edf1ee}th{background:#f6f9f7;color:#60736a;font-size:12px;text-transform:uppercase;letter-spacing:.3px}tbody tr:hover{background:#f3faf6}.money{text-align:right;font-variant-numeric:tabular-nums}.pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:650}.green{background:#dcfce7;color:#166534}.amber{background:#fef3c7;color:#92400e}.blue{background:#dbeafe;color:#1e40af}.red{background:#fee2e2;color:#991b1b}.gray{background:#eef2f0;color:#64746c}.muted{color:#8c9992}.foot{padding:16px 18px;color:#65776e;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.error{padding:16px;background:#fee2e2;color:#991b1b;border-radius:12px;margin-bottom:16px}.note{margin-top:16px;font-size:12px}.empty{text-align:center;padding:35px;color:#73837b}@media(max-width:600px){main{padding:20px 12px}h1{font-size:25px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:13px}.card strong{font-size:20px}.toolbar>*{flex:1 1 100%}}
+
+.debt-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}.debt-summary .card{padding:22px}.debt-summary .card strong{font-size:clamp(20px,3vw,32px)}.debt-summary .transfer{background:#effcf5;border-color:#b9e6cc}.debt-summary .balance{background:#fff5f3;border-color:#f1d3ce}.debt-summary .balance strong{color:#b42318}.debt-summary .balance.credit strong{color:#166534}.debt-summary input{width:100%;font-size:clamp(18px,2.6vw,29px);font-weight:750;color:#166534;letter-spacing:-.5px;padding:5px 8px;margin:6px 0;background:#fff}.debt-summary label{display:block;color:#60736a}.debt-summary small{display:block}.summary-note{margin:-14px 0 22px;font-size:12px;color:#66776f}.debt-summary .accent strong{color:white}@media(max-width:650px){.debt-summary{grid-template-columns:1fr;gap:10px}.debt-summary .card{padding:16px}}
 </style>
 </head>
 <body>
 <main>
 <header><div><h1>Quản lý đơn hàng</h1><p>Theo dõi đơn hàng, thanh toán và phí.</p></div><button id="reload" type="button">↻ Tải lại dữ liệu</button></header>
 <div id="error" class="error" hidden></div>
+<section class="debt-summary" aria-label="Tổng hợp công nợ">
+<div class="card accent"><span>Tổng tiền FULL</span><strong id="fullMoney">—</strong><small id="fullCount">Tất cả trạng thái và thanh toán</small></div>
+<div class="card transfer"><label for="totalTransferred">Đã chuyển khoản (VNĐ)</label><input id="totalTransferred" type="number" min="0" step="1" value="660000" inputmode="numeric" aria-label="Tổng số tiền đã chuyển khoản"><small id="transferFormatted">660.000 ₫ · Có thể chỉnh sửa</small></div>
+<div class="card balance" id="balanceCard"><span id="balanceLabel">Dư nợ còn lại</span><strong id="balanceMoney" aria-live="polite">—</strong><small>Tổng tiền FULL − Đã chuyển khoản</small></div>
+</section>
+<p class="summary-note">Tổng công nợ tính trên toàn bộ dữ liệu, không thay đổi khi lọc bảng. Số tiền chuyển khoản là khoản tổng, không phân bổ cho từng đơn. Giá trị mặc định: 660.000 ₫. Thay đổi được lưu trên trình duyệt hiện tại nếu hỗ trợ lưu cục bộ.</p>
 <section class="cards" aria-label="Thống kê">
 <div class="card"><span>Tổng đơn hàng</span><strong id="total">0</strong><small>Tất cả dòng dữ liệu</small></div>
 <div class="card"><span>Đã thanh toán</span><strong id="paid">0</strong><small id="paidMoney">0 ₫</small></div>
@@ -47,7 +55,32 @@ const orders = typeof ORDER_DATA !== 'undefined' && Array.isArray(ORDER_DATA)
 if(typeof ORDER_DATA === 'undefined' || !Array.isArray(ORDER_DATA)){
   $('error').hidden=false;$('error').textContent='Không đọc được order-data.js. Kiểm tra tên file, vị trí và cú pháp JavaScript.';
 }
+// Tổng đã chuyển khoản là khoản đối soát chung, không cộng lặp vào từng đơn.
+const transferKey = 'order-dashboard-total-transferred-v1';
+try {
+  const saved = localStorage.getItem(transferKey);
+  if(saved !== null && /^\d+$/.test(saved) && Number.isSafeInteger(Number(saved))) $('totalTransferred').value = saved;
+} catch (_) { /* Trình duyệt có thể chặn lưu cục bộ. */ }
+function debtStats(save = false){
+  const full = sum(orders);
+  const input = $('totalTransferred');
+  const raw = input.value.trim();
+  const transferred = Number(raw);
+  const valid = raw !== '' && Number.isSafeInteger(transferred) && transferred >= 0;
+  const loaded = typeof ORDER_DATA !== 'undefined' && Array.isArray(ORDER_DATA);
+  $('fullMoney').textContent = loaded ? money(full) : '—';
+  $('fullCount').textContent = orders.length + ' dòng · Tất cả trạng thái';
+  $('transferFormatted').textContent = valid ? money(transferred) + ' · Có thể chỉnh sửa' : 'Nhập số nguyên không âm';
+  input.setAttribute('aria-invalid', String(!valid));
+  const balance = full - transferred;
+  $('balanceMoney').textContent = valid && loaded ? money(balance) : '—';
+  $('balanceLabel').textContent = valid && loaded && balance < 0 ? 'Dư nợ (đã chuyển thừa)' : 'Dư nợ còn lại';
+  $('balanceCard').classList.toggle('credit', valid && loaded && balance <= 0);
+  if(save && valid){try{localStorage.setItem(transferKey,String(transferred));}catch(_){}}
+}
+$('totalTransferred').addEventListener('input',()=>debtStats(true));
 function stats(){
+  debtStats();
   const paid=orders.filter(o=>o.paymentStatus==='paid');
   const unpaid=orders.filter(o=>o.paymentStatus==='unpaid');
   const active=orders.filter(o=>['Chờ xử lý','Đang xử lý'].includes(o.status));
