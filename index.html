@@ -3,147 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Danh sách đơn hàng</title>
+<title>Quản lý đơn hàng</title>
 <style>
-:root{--blue:#2563eb;--ink:#17243a;--muted:#64748b;--line:#e7edf5;--bg:#f4f7fb;--green:#087849;--orange:#a9570a}
-*{box-sizing:border-box}
-body{margin:0;padding:32px 24px;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
-button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
-.panel{max-width:1600px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 32px #1e3a5f09;overflow:hidden}
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tabs{display:flex;gap:4px;background:#f1f5f9;border:1px solid #e9eef5;padding:4px;border-radius:12px}
-.tab{border:0;background:transparent;color:var(--muted);padding:10px 16px;border-radius:9px;font-weight:600;white-space:nowrap}
-.tab:hover{color:var(--blue)}.tab.active{background:#fff;color:var(--blue);box-shadow:0 2px 7px #182c4610}
-.search{display:flex;align-items:center;gap:10px;border:1px solid #dce4ef;border-radius:10px;padding:10px 13px;width:300px;color:var(--muted)}
-.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb12}
-.search input{width:100%;border:0;outline:none!important;min-width:0;color:var(--ink);background:none}.search input::placeholder{color:#94a3b8}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
-th{padding:14px 13px;background:#f8fafc;color:var(--muted);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}
-td{padding:18px 13px;border-bottom:1px solid #eef2f7;vertical-align:middle}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#f9fbff}
-th:first-child,td:first-child{padding-left:24px}th:last-child,td:last-child{padding-right:24px;text-align:right}
-.order-id{font-weight:700;color:var(--blue);letter-spacing:.2px}.sub{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-.customer{display:flex;align-items:center;gap:11px}.avatar{width:38px;height:38px;flex-shrink:0;border-radius:12px;background:var(--avatar-bg);color:var(--avatar-ink);display:grid;place-items:center;font-size:13px;font-weight:700}.name{font-weight:600}
-.amount{font-weight:700;font-variant-numeric:tabular-nums}.method{display:inline-flex;align-items:center;gap:7px;color:#475569}.method svg{width:16px;height:16px}
-.status{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid transparent;border-radius:999px;font-size:12px;font-weight:600}.status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
-.paid{color:var(--green);background:#ecfdf5;border-color:#d1fae5}.unpaid{color:var(--orange);background:#fff7ed;border-color:#ffedd5}
-.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 13px;border:1px solid #dbe7ff;border-radius:9px;color:var(--blue);background:#eff6ff;font-weight:600;font-size:12px;transition:background .15s,color .15s}.action:hover{background:var(--blue);color:white}.done{color:var(--green);font-size:12px;display:inline-flex;align-items:center;gap:6px}.action svg,.done svg{width:15px;height:15px}
-.footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.footer strong{color:var(--ink)}.page{display:flex;gap:6px;align-items:center}.page button{width:32px;height:32px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink)}.page button:disabled{opacity:.4;cursor:default}.page span{padding:0 5px;font-variant-numeric:tabular-nums}
-.empty{text-align:center!important;padding:55px 20px!important;color:var(--muted)}
-dialog{border:1px solid var(--line);border-radius:18px;padding:24px;width:min(420px,calc(100% - 32px));color:var(--ink);box-shadow:0 24px 80px #0f172a30}dialog::backdrop{background:#0f172a66}dialog h2{font-size:19px;margin:12px 0 6px}dialog p{color:var(--muted);margin:0 0 18px}.dialog-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;color:var(--blue);background:#eff6ff}.details{background:#f8fafc;border:1px solid var(--line);padding:14px;border-radius:10px;margin:12px 0 20px;display:grid;gap:8px}.detail{display:flex;justify-content:space-between;gap:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:10px 16px;font-weight:600}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#1d4ed8}
-.transfer{color:#2563eb}.fee{color:#b45309}.net{color:#087849;background:#ecfdf5;border-radius:8px;padding:7px 10px;display:inline-block}.net.negative{color:#b91c1c;background:#fef2f2}.net.zero{color:#64748b;background:#f1f5f9}.edit-finance{display:inline-flex;border:1px solid var(--line);background:#fff;color:var(--muted);padding:5px 9px;border-radius:7px;font-size:12px;margin-top:8px}.edit-finance:hover{border-color:var(--blue);color:var(--blue)}.finance-form{display:grid;gap:12px;margin:16px 0}.finance-form label{display:grid;gap:5px;color:var(--muted);font-size:13px}.finance-form input{border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;color:var(--ink)}.finance-result{display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border-radius:9px;padding:12px;gap:8px}.finance-note{font-size:12px;color:var(--muted);padding:10px 24px;border-top:1px solid var(--line)}
-@media(max-width:760px){body{padding:12px}.panel{border-radius:14px}.toolbar{padding:14px;gap:12px}.tabs,.search{width:100%}.tab{flex:1;padding:9px 5px;font-size:12px}table,tbody{display:block;width:100%;white-space:normal}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tbody{padding:12px;background:#f8fafc;display:grid;gap:12px}tbody tr{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid var(--line);border-radius:12px;padding:12px;gap:12px}td,th:first-child,td:first-child,td:last-child{display:block;padding:0;border:0;text-align:left;min-width:0}td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;margin-bottom:5px}td[data-label='Khách hàng']{grid-column:1/-1;grid-row:2}td[data-label='Thao tác']{grid-column:1/-1;padding-top:10px;border-top:1px solid var(--line)}td[data-label='Thao tác']::before{display:none}.action{width:100%}.footer{padding:12px;font-size:12px}.empty{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.unknown{color:#64748b;background:#f1f5f9;border-color:#e2e8f0}.processing{color:#2563eb;background:#eff6ff;border-color:#dbeafe}.cancelled{color:#b91c1c;background:#fef2f2;border-color:#fee2e2}.tab{transition:background .2s,color .2s}.order-id{overflow-wrap:anywhere}.note-text{color:#64748b}.finance-form select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;color:var(--ink);background:#fff}.edit-finance{margin-top:0}.tabs{flex-wrap:wrap}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:#19332b;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1450px;margin:auto;padding:32px 24px}h1{font-size:30px;margin:0 0 4px}p{margin:0;color:#66776f}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}.card{background:white;border:1px solid #e1eae5;border-radius:16px;padding:20px;box-shadow:0 4px 18px #19332b08;transition:transform .2s}.card:hover{transform:translateY(-3px)}.card span{color:#60736a}.card strong{display:block;font-size:26px;margin:8px 0 2px;font-variant-numeric:tabular-nums}.accent{background:#12684e;color:white;border-color:#12684e}.accent span,.accent small{color:#d5f5e5}.card small{color:#73837b}.panel{background:white;border-radius:18px;border:1px solid #e1eae5;overflow:hidden;box-shadow:0 5px 24px #19332b08}.toolbar{display:flex;gap:10px;flex-wrap:wrap;padding:18px;align-items:center}.toolbar input{flex:1;min-width:180px}input,select,button{font:inherit;border:1px solid #d9e4de;border-radius:9px;padding:11px 13px;background:white;color:#19332b}button{cursor:pointer;background:#12684e;color:white;border-color:#12684e;font-weight:600}button:hover{background:#0c503c}input:focus,select:focus,button:focus-visible{outline:2px solid #28a87e;outline-offset:2px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #edf1ee}th{background:#f6f9f7;color:#60736a;font-size:12px;text-transform:uppercase;letter-spacing:.3px}tbody tr:hover{background:#f3faf6}.money{text-align:right;font-variant-numeric:tabular-nums}.pill{display:inline-block;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:650}.green{background:#dcfce7;color:#166534}.amber{background:#fef3c7;color:#92400e}.blue{background:#dbeafe;color:#1e40af}.red{background:#fee2e2;color:#991b1b}.gray{background:#eef2f0;color:#64746c}.muted{color:#8c9992}.foot{padding:16px 18px;color:#65776e;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.error{padding:16px;background:#fee2e2;color:#991b1b;border-radius:12px;margin-bottom:16px}.note{margin-top:16px;font-size:12px}.empty{text-align:center;padding:35px;color:#73837b}@media(max-width:600px){main{padding:20px 12px}h1{font-size:25px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:13px}.card strong{font-size:20px}.toolbar>*{flex:1 1 100%}}
 </style>
 </head>
 <body>
-<main class="panel" aria-label="Danh sách đơn hàng">
-  <div class="toolbar">
-    <div class="tabs" aria-label="Lọc thanh toán">
-      <button class="tab active" data-filter="all" aria-pressed="true">Tất cả</button>
-      <button class="tab" data-filter="unpaid" aria-pressed="false">Chưa thanh toán</button>
-      <button class="tab" data-filter="paid" aria-pressed="false">Đã thanh toán</button>
-      <button class="tab" data-filter="unknown" aria-pressed="false">Chưa xác định</button>
-    </div>
-    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="search" type="search" aria-label="Tìm kiếm đơn hàng" placeholder="Tìm mã đơn hàng..."></label>
-  </div>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Mã đơn hàng</th><th>Tổng tiền</th><th>Đã chuyển khoản</th><th>Phí đơn hàng</th><th>Còn lại sau phí</th><th>Trạng thái đơn</th><th>Thanh toán</th><th>Thao tác</th></tr></thead>
-    <tbody id="orderList"><tr><td colspan="8" class="empty">Đang tải dữ liệu đơn hàng… Nếu không hiển thị, hãy kiểm tra JavaScript và tải lại trang.</td></tr></tbody>
-  </table></div>
-  <div class="finance-note">Còn lại sau phí = Đã chuyển khoản − Phí đơn hàng. Số âm nghĩa là tiền chuyển khoản chưa đủ bù phí. Dấu — là chưa có dữ liệu. Chỉnh sửa trực tiếp trong data.js hoặc dùng nút Cập nhật; thay đổi trên trình duyệt không ghi ngược vào file JS.</div>
-  <div class="footer"><span id="resultCount" aria-live="polite"></span><div class="page"><button id="prev" aria-label="Trang trước">‹</button><span id="pageNumber"></span><button id="next" aria-label="Trang sau">›</button></div></div>
+<main>
+<header><div><h1>Quản lý đơn hàng</h1><p>Theo dõi đơn hàng, thanh toán và phí.</p></div><button id="reload" type="button">↻ Tải lại dữ liệu</button></header>
+<div id="error" class="error" hidden></div>
+<section class="cards" aria-label="Thống kê">
+<div class="card"><span>Tổng đơn hàng</span><strong id="total">0</strong><small>Tất cả dòng dữ liệu</small></div>
+<div class="card"><span>Đã thanh toán</span><strong id="paid">0</strong><small id="paidMoney">0 ₫</small></div>
+<div class="card"><span>Chưa thanh toán</span><strong id="unpaid">0</strong><small id="unpaidMoney">0 ₫</small></div>
+<div class="card"><span>Chưa xác định thanh toán</span><strong id="unknown">0</strong><small>Không mặc định là chưa thanh toán</small></div>
+<div class="card accent"><span>Tổng tiền đang xử lý</span><strong id="activeMoney">0 ₫</strong><small id="activeCount">Chờ xử lý + Đang xử lý</small></div>
+</section>
+<section class="panel">
+<div class="toolbar">
+<input id="search" type="search" placeholder="Tìm mã đơn hàng..." aria-label="Tìm mã đơn hàng">
+<select id="status" aria-label="Lọc trạng thái đơn"><option value="">Tất cả trạng thái</option><option>Chờ xử lý</option><option>Đang xử lý</option><option>Hoàn thành</option><option>Đã hủy</option></select>
+<select id="payment" aria-label="Lọc thanh toán"><option value="">Tất cả thanh toán</option><option value="paid">Đã thanh toán</option><option value="unpaid">Chưa thanh toán</option><option value="unknown">Chưa xác định</option></select>
+<button id="reset" type="button">Xóa bộ lọc</button>
+</div>
+<div class="scroll"><table><thead><tr><th>STT</th><th>Mã đơn hàng</th><th class="money">Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th class="money">Đã chuyển khoản</th><th class="money">Phí đơn hàng</th><th class="money">Còn lại sau phí</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="foot"><span id="count"></span><strong id="visibleMoney"></strong></div>
+</section>
+<p class="note">Giữ nguyên các dòng trùng mã đơn. Các khoản tổng được cộng theo dòng, có thể trùng tiền của cùng một đơn. Dấu — nghĩa là chưa có thông tin; 0 ₫ là số tiền bằng 0.</p>
 </main>
-<dialog id="financeDialog" aria-labelledby="financeTitle">
-  <div class="dialog-icon" aria-hidden="true">₫</div>
-  <h2 id="financeTitle">Cập nhật chuyển khoản và phí</h2><p id="financeOrder"></p>
-  <form id="financeForm" method="dialog">
-    <div class="finance-form">
-      <label>Đã chuyển khoản (VNĐ)<input id="transferInput" type="number" min="0" max="9007199254740991" step="1" placeholder="Chưa có dữ liệu"></label>
-      <label>Phí đơn hàng (VNĐ)<input id="feeInput" type="number" min="0" max="9007199254740991" step="1" placeholder="Chưa có dữ liệu"></label>
-      <label>Trạng thái thanh toán<select id="paymentInput"><option value="unpaid">Chưa thanh toán</option><option value="paid">Đã thanh toán</option><option value="unknown">Chưa xác định</option></select></label>
-      <div class="finance-result"><span>Còn lại sau phí</span><strong id="netPreview" class="net"></strong></div>
-    </div>
-    <div class="dialog-actions"><button type="button" id="cancelFinance" class="btn">Hủy</button><button type="submit" class="btn primary" value="save">Lưu</button></div>
-  </form>
-</dialog>
-<script src="./data.js?v=2"></script>
+<!-- Đặt order-data.js cùng thư mục với index.html -->
+<script src="order-data.js"></script>
 <script>
-(function () {
-try {
-const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+'use strict';
 const $ = id => document.getElementById(id);
-const storageKey = 'realOrdersFinanceOverridesV1';
-const paymentLabels = {paid:'Đã thanh toán', unpaid:'Chưa thanh toán', unknown:'Chưa xác định'};
-const statusClasses = {'Hoàn thành':'paid','Chờ xử lý':'unpaid','Đang xử lý':'processing','Đã hủy':'cancelled'};
-const isMoney = v => Number.isSafeInteger(v) && v >= 0;
-const money = n => n === null ? '—' : new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(n);
-const net = o => o.transferred === null || o.fee === null ? null : o.transferred - o.fee;
-const netClass = n => 'net'+(n===null || n===0?' zero':n<0?' negative':'');
-const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
-const source = typeof ORDER_DATA !== 'undefined' && Array.isArray(ORDER_DATA) ? ORDER_DATA : [];
-let overrides = {};
-try { const saved = JSON.parse(localStorage.getItem(storageKey)); if(saved && typeof saved === 'object' && !Array.isArray(saved)) overrides=saved; } catch(e) { console.warn(e); }
-// Nếu chỉnh một đơn trong data.js, dữ liệu mới của đơn đó được ưu tiên.
-const signatures = new Map();
-let orders = source.filter(o=>String(o.id == null ? '' : o.id).trim()!=='').map(o=>{
- const base = {...o,id:String(o.id).trim(),paymentStatus:hasOwn(paymentLabels,o.paymentStatus)?o.paymentStatus:'unknown',transferred:isMoney(o.transferred)?o.transferred:null,fee:isMoney(o.fee)?o.fee:null};
- const signature=JSON.stringify(base); signatures.set(base.id,signature);
- const saved=hasOwn(overrides,base.id)?overrides[base.id]:null;
- if(saved && saved.signature===signature){return {...base,transferred:isMoney(saved.transferred)?saved.transferred:null,fee:isMoney(saved.fee)?saved.fee:null,paymentStatus:hasOwn(paymentLabels,saved.paymentStatus)?saved.paymentStatus:base.paymentStatus};}
- return base;
-});
-let filter='all',page=1,financeId=null;
-const pageSize=50;
-function saveOrder(o){
- Object.defineProperty(overrides,o.id,{value:{signature:signatures.get(o.id),transferred:o.transferred,fee:o.fee,paymentStatus:o.paymentStatus},enumerable:true,configurable:true,writable:true});
- try{localStorage.setItem(storageKey,JSON.stringify(overrides));}catch(e){alert('Không thể lưu trên trình duyệt. Thay đổi chỉ tồn tại trong phiên này.');}
+const format = new Intl.NumberFormat('vi-VN');
+const money = n => n == null || !Number.isFinite(Number(n)) ? '—' : format.format(Number(n)) + ' ₫';
+const sum = list => list.reduce((total,o)=>total+(Number(o.amount)||0),0);
+const paymentNames = {paid:'Đã thanh toán',unpaid:'Chưa thanh toán',unknown:'Chưa xác định'};
+const paymentColors = {paid:'green',unpaid:'red',unknown:'gray'};
+const statusColors = {'Chờ xử lý':'amber','Đang xử lý':'blue','Hoàn thành':'green','Đã hủy':'red'};
+const orders = typeof ORDER_DATA !== 'undefined' && Array.isArray(ORDER_DATA)
+  ? ORDER_DATA.filter(o=>o && String(o.id ?? '').trim() !== '').map((o,i)=>({...o,number:i+1,paymentStatus:['paid','unpaid','unknown'].includes(o.paymentStatus)?o.paymentStatus:'unknown'})) : [];
+if(typeof ORDER_DATA === 'undefined' || !Array.isArray(ORDER_DATA)){
+  $('error').hidden=false;$('error').textContent='Không đọc được order-data.js. Kiểm tra tên file, vị trí và cú pháp JavaScript.';
 }
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
-function cell(row,label,...nodes){const td=row.insertCell();td.dataset.label=label;td.append(...nodes);return td;}
+function stats(){
+  const paid=orders.filter(o=>o.paymentStatus==='paid');
+  const unpaid=orders.filter(o=>o.paymentStatus==='unpaid');
+  const active=orders.filter(o=>['Chờ xử lý','Đang xử lý'].includes(o.status));
+  $('total').textContent=orders.length;
+  $('paid').textContent=paid.length;$('paidMoney').textContent=money(sum(paid));
+  $('unpaid').textContent=unpaid.length;$('unpaidMoney').textContent=money(sum(unpaid));
+  $('unknown').textContent=orders.length-paid.length-unpaid.length;
+  $('activeMoney').textContent=money(sum(active));
+  $('activeCount').textContent=active.length+' dòng · Chờ xử lý + Đang xử lý';
+}
+function cell(tr,value,cls){const td=document.createElement('td');td.textContent=value;if(cls)td.className=cls;tr.append(td);return td;}
+function badge(tr,value,color){const td=cell(tr,'');const s=document.createElement('span');s.className='pill '+(color||'gray');s.textContent=value;td.append(s);}
 function render(){
- const q=norm($('search').value);
- const list=orders.filter(o=>(filter==='all'||o.paymentStatus===filter)&&norm(o.id+' '+o.status).includes(q));
- const pages=Math.max(1,Math.ceil(list.length/pageSize));page=Math.max(1,Math.min(page,pages));
- const start=(page-1)*pageSize, visible=list.slice(start,start+pageSize), tbody=$('orderList');tbody.innerHTML='';
- if(!visible.length){const td=tbody.insertRow().insertCell();td.colSpan=8;td.className='empty';td.textContent=typeof ORDER_DATA==='undefined'?'Không tìm thấy data.js. Hãy đặt file JS cùng thư mục với HTML.':'Không tìm thấy đơn hàng phù hợp.';}
- visible.forEach(o=>{
-  const tr=tbody.insertRow();
-  cell(tr,'Mã đơn',el('span','order-id',o.id));
-  cell(tr,'Tổng tiền',el('span','amount',money(o.amount)));
-  cell(tr,'Đã chuyển khoản',el('span','amount transfer',money(o.transferred)));
-  cell(tr,'Phí đơn hàng',el('span','amount fee',money(o.fee)));
-  cell(tr,'Còn lại sau phí',el('span',netClass(net(o)),money(net(o))));
-  cell(tr,'Trạng thái đơn',el('span','status '+(statusClasses[o.status]||'unknown'),o.status));
-  cell(tr,'Thanh toán',el('span','status '+o.paymentStatus,paymentLabels[o.paymentStatus]));
-  const edit=el('button','action','Cập nhật');edit.type='button';edit.onclick=()=>openFinance(o);cell(tr,'Thao tác',edit);
- });
- $('resultCount').textContent=list.length?`Hiển thị ${start+1}–${start+visible.length} / ${list.length} đơn hàng`:'0 đơn hàng';
- $('pageNumber').textContent=`${page} / ${pages}`;$('prev').disabled=page<=1;$('next').disabled=page>=pages;
+  const q=$('search').value.trim().toLowerCase(),s=$('status').value,p=$('payment').value;
+  const list=orders.filter(o=>String(o.id).toLowerCase().includes(q)&&(!s||o.status===s)&&(!p||o.paymentStatus===p));
+  const fragment=document.createDocumentFragment();
+  for(const o of list){
+    const tr=document.createElement('tr');
+    cell(tr,o.number,'muted');cell(tr,o.id);cell(tr,money(o.amount),'money');
+    badge(tr,o.status||'Chưa xác định',statusColors[o.status]);
+    badge(tr,paymentNames[o.paymentStatus],paymentColors[o.paymentStatus]);
+    cell(tr,money(o.transferred),'money');cell(tr,money(o.fee),'money');
+    const valid=o.transferred!=null&&o.fee!=null&&Number.isFinite(Number(o.transferred))&&Number.isFinite(Number(o.fee));
+    cell(tr,money(valid?Number(o.transferred)-Number(o.fee):null),'money');
+    fragment.append(tr);
+  }
+  if(!list.length){const tr=document.createElement('tr');const td=cell(tr,'Không có đơn hàng phù hợp.','empty');td.colSpan=8;fragment.append(tr);}
+  $('rows').replaceChildren(fragment);
+  $('count').textContent=`Hiển thị ${list.length} / ${orders.length} dòng`;
+  $('visibleMoney').textContent='Tổng tiền các dòng hiển thị: '+money(sum(list));
 }
-function readMoney(id){const input=$(id);return input.value===''?null:input.valueAsNumber;}
-function updateNetPreview(){const t=readMoney('transferInput'),f=readMoney('feeInput');const n=isMoney(t)&&isMoney(f)?t-f:null;$('netPreview').className=netClass(n);$('netPreview').textContent=money(n);}
-function openFinance(o){financeId=o.id;$('financeOrder').textContent='Mã đơn: '+o.id;$('transferInput').value=o.transferred == null ? '' : o.transferred;$('feeInput').value=o.fee == null ? '' : o.fee;$('paymentInput').value=o.paymentStatus;updateNetPreview();$('financeDialog').showModal();}
-$('transferInput').addEventListener('input',updateNetPreview);$('feeInput').addEventListener('input',updateNetPreview);
-$('cancelFinance').onclick=()=>$('financeDialog').close();
-$('financeForm').addEventListener('submit',e=>{
- e.preventDefault();const transferred=readMoney('transferInput'),fee=readMoney('feeInput'),paymentStatus=$('paymentInput').value;
- if((transferred!==null&&!isMoney(transferred))||(fee!==null&&!isMoney(fee))||!hasOwn(paymentLabels,paymentStatus))return;
- const order=orders.find(o=>o.id===financeId);if(!order)return;
- Object.assign(order,{transferred,fee,paymentStatus});saveOrder(order);$('financeDialog').close();render();
-});
-$('financeDialog').addEventListener('close',()=>{financeId=null;});
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;page=1;document.querySelectorAll('.tab').forEach(t=>{t.classList.toggle('active',t===b);t.setAttribute('aria-pressed',String(t===b));});render();});
-$('search').addEventListener('input',()=>{page=1;render();});$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};render();
-} catch (error) {
- console.error('Lỗi hiển thị đơn hàng:', error);
- const tbody = document.getElementById('orderList');
- tbody.innerHTML = '';
- const td = tbody.insertRow().insertCell();
- td.colSpan = 8; td.className = 'empty';
- td.textContent = 'Lỗi JavaScript: ' + error.message;
-}
-})();
+$('search').addEventListener('input',render);
+$('status').addEventListener('change',render);
+$('payment').addEventListener('change',render);
+$('reset').addEventListener('click',()=>{$('search').value='';$('status').value='';$('payment').value='';render();});
+$('reload').addEventListener('click',()=>location.reload());
+stats();render();
 </script>
 </body>
 </html>
