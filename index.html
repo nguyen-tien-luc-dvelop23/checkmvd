@@ -16,10 +16,10 @@
 <div id="error" class="error" hidden></div>
 <section class="debt-summary" aria-label="Tổng hợp công nợ">
 <div class="card accent"><span>Tổng tiền FULL</span><strong id="fullMoney">—</strong><small id="fullCount">Tất cả trạng thái và thanh toán</small></div>
-<div class="card transfer"><label for="totalTransferred">Đã chuyển khoản (VNĐ)</label><input id="totalTransferred" type="number" min="0" step="1" value="1726000" inputmode="numeric" aria-label="Tổng số tiền đã chuyển khoản"><small id="transferFormatted">1.726.000 ₫ · Có thể chỉnh sửa</small></div>
+<div class="card transfer"><label for="totalTransferred">Đã chuyển khoản (VNĐ)</label><input id="totalTransferred" type="number" min="0" step="1" value="1856000" inputmode="numeric" aria-label="Tổng số tiền đã chuyển khoản"><small id="transferFormatted">1.856.000 ₫ · Có thể chỉnh sửa</small></div>
 <div class="card balance" id="balanceCard"><span id="balanceLabel">Dư nợ còn lại</span><strong id="balanceMoney" aria-live="polite">—</strong><small>Tổng tiền FULL − Đã chuyển khoản</small></div>
 </section>
-<p class="summary-note">Tổng công nợ tính trên toàn bộ dữ liệu, không thay đổi khi lọc bảng. Số tiền chuyển khoản là khoản tổng, không phân bổ cho từng đơn. Giá trị mặc định: 1.726.000 ₫. Thay đổi được lưu trên trình duyệt hiện tại nếu hỗ trợ lưu cục bộ.</p>
+<p class="summary-note">Tổng công nợ tính trên toàn bộ dữ liệu, không thay đổi khi lọc bảng. Số tiền chuyển khoản là khoản tổng, không phân bổ cho từng đơn. Giá trị mặc định: 1.856.000 ₫. Thay đổi được lưu trên trình duyệt hiện tại nếu hỗ trợ lưu cục bộ.</p>
 <section class="cards" aria-label="Thống kê">
 <div class="card"><span>Tổng đơn hàng</span><strong id="total">0</strong><small>Tất cả dòng dữ liệu</small></div>
 <div class="card"><span>Đã thanh toán</span><strong id="paid">0</strong><small id="paidMoney">0 ₫</small></div>
@@ -56,7 +56,7 @@ if(typeof ORDER_DATA === 'undefined' || !Array.isArray(ORDER_DATA)){
   $('error').hidden=false;$('error').textContent='Không đọc được order-data.js. Kiểm tra tên file, vị trí và cú pháp JavaScript.';
 }
 // Tổng đã chuyển khoản là khoản đối soát chung, không cộng lặp vào từng đơn.
-const transferKey = 'order-dashboard-total-transferred-v2';
+const transferKey = 'order-dashboard-total-transferred-v3';
 try {
   const saved = localStorage.getItem(transferKey);
   if(saved !== null && /^\d+$/.test(saved) && Number.isSafeInteger(Number(saved))) $('totalTransferred').value = saved;
